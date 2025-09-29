@@ -1,23 +1,28 @@
 <?xml version="1.0"?>
-<package format="2">
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
   <name>fetch_maps</name>
-  <version>0.9.1</version>
+  <version>1.0.0</version>
   <description>The fetch_maps package</description>
 
   <author>Michael Ferguson</author>
   <author>Michael Gregg</author>
   <author>Aaron Blasdel</author>
-  <maintainer email="selliott@fetchrobotics.com">Sarah Elliott</maintainer>
-  <maintainer email="csaldanha@fetchrobotics.com">Carl Saldanha</maintainer>
-  <maintainer email="erelson@fetchrobotics.com">Eric Relson</maintainer>
-  <maintainer email="rtoris@fetchrobotics.com">Russell Toris</maintainer>
-  <maintainer email="opensource@fetchrobotics.com">Fetch Robotics Open Source Team</maintainer>
+  <author>Colin Fuelberth</author>
+  <maintainer email='colin.fuelberth@icloud.com'>Colin Fuelberth</maintainer>
 
   <license>BSD</license>
   <url type="wiki">http://ros.org/wiki/fetch_maps</url>
-  <url type="website">http://docs.fetchrobotics.com/navigation.html</url>
-  <url type="bugtracker">https://github.com/fetchrobotics/fetch_ros/issues</url>
-  <url type="repository">https://github.com/fetchrobotics/fetch_ros</url>
+  <url type="website">http://docs.fetchrobotics.com/robot_hardware.html</url>
+  <url type="bugtracker">https://github.com/Infinite-Echo/fetch_ros2/issues</url>
+  <url type="repository">https://github.com/Infinite-Echo/fetch_ros2</url>
 
-  <buildtool_depend>catkin</buildtool_depend>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
 </package>
