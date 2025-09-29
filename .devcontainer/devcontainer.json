@@ -1,0 +1,56 @@
+{
+	"name": "fetch_ros2",
+	"privileged": true,
+	"remoteUser": "$USER",
+    "build": {
+        "dockerfile": "Dockerfile",
+		"args": {
+			"USERNAME": "$USER",
+			"BASE_IMAGE": "osrf/ros:humble-desktop-full"
+		}
+    },
+	"runArgs": [
+		"--cap-add=SYS_PTRACE", // Allows the container to trace processes using ptrace system call
+		"--security-opt=seccomp=unconfined", // Disables seccomp security profiles for the container
+		"--ipc=host", // Shares the host's IPC namespace with the container
+		"--net=host", // Shares the host's network namespace with the container
+		"--pid=host", // Shares the host's PID namespace with the container
+		"--cap-add=sys_nice",
+		"--ulimit=rtprio=99",
+		"--ulimit=memlock=-1",
+		"-e", "DISPLAY=${env:DISPLAY}"
+	],
+    "workspaceFolder": "/home/ws",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/ws,type=bind",
+	"containerEnv": {
+    	"DISPLAY": "unix:1"
+    },
+	"mounts": [
+		"source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
+       	"source=/dev/dri,target=/dev/dri,type=bind,consistency=cached",
+		{
+			"source": "${localEnv:HOME}/.Xauthority",
+			"target": "/root/.Xauthority",
+			"type": "bind"
+		},
+		{
+			"source": "${localEnv:HOME}${localEnv:USERPROFILE}/.bash_history",
+			"target": "/root/.bash_history",
+			"type": "bind"
+		},
+		{
+			"source": "/dev/shm",
+			"target": "/dev/shm",
+			"type": "bind"
+		}
+    ],
+	"postCreateCommand": "sudo chown -R $(whoami) /home",
+    "customizations": {
+        "vscode": {
+            "settings": {},
+            "extensions": [
+                "mhutchie.git-graph"
+              ]
+        }
+    }
+  }

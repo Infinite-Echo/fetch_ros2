@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>fetch_ros2</name>
+  <version>1.0.0</version>
+  <description>Fetch ROS, packages for working with Fetch and Freight</description>
+
+  <author>Alex Moriarty</author>
+  <author>Colin Fuelberth</author>
+  <maintainer email='colin.fuelberth@icloud.com'>Colin Fuelberth</maintainer>
+
+  <license>BSD</license>
+  <url type="bugtracker">https://github.com/Infinite-Echo/fetch_ros2/issues</url>
+  <url type="repository">https://github.com/Infinite-Echo/fetch_ros2</url>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>fetch_calibration</exec_depend>
+  <exec_depend>fetch_depth_layer</exec_depend>
+  <exec_depend>fetch_description</exec_depend>
+  <exec_depend>fetch_ikfast_plugin</exec_depend>
+  <exec_depend>fetch_maps</exec_depend>
+  <exec_depend>fetch_moveit_config</exec_depend>
+  <exec_depend>fetch_navigation</exec_depend>
+  <exec_depend>fetch_teleop</exec_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

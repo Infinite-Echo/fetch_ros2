@@ -34,17 +34,22 @@
  */
 
 #include <algorithm>
+#include <chrono>
+#include <memory>
+#include <string>
 #include <boost/thread/mutex.hpp>
 
-#include <ros/ros.h>
-#include <actionlib/client/simple_action_client.h>
+#include "rclcpp/rclcpp.hpp"
+#include "rclcpp_action/rclcpp_action.hpp"
+#include "control_msgs/action/follow_joint_trajectory.hpp"
+#include "control_msgs/action/gripper_command.hpp"
+#include "geometry_msgs/msg/twist_stamped.hpp"
+#include "nav_msgs/msg/odometry.hpp"
+#include <sensor_msgs/msg/joint_state.hpp>
+#include <sensor_msgs/msg/joy.hpp>
 
-#include <control_msgs/FollowJointTrajectoryAction.h>
-#include <control_msgs/GripperCommandAction.h>
-#include <geometry_msgs/TwistStamped.h>
-#include <nav_msgs/Odometry.h>
-#include <sensor_msgs/JointState.h>
-#include <sensor_msgs/Joy.h>
+// Unknown equivalencies
+#include <actionlib/client/simple_action_client.h>
 #include <topic_tools/MuxSelect.h>
 
 double integrate(double desired, double present, double max_rate, double dt)
@@ -712,12 +717,12 @@ private:
 };
 
 // This pulls all the components together
-class Teleop
+class Teleop : public rclcpp::Node
 {
   typedef boost::shared_ptr<TeleopComponent> TeleopComponentPtr;
 
 public:
-  void init(ros::NodeHandle& nh)
+  Teleop() : Node("fetch_teleop")
   {
     bool is_fetch;
     bool use_torso;
@@ -725,12 +730,12 @@ public:
     bool use_head;
     bool use_arm;
     bool use_base;
-    nh.param("is_fetch", is_fetch, true);
-    nh.param("use_torso", use_torso, true);
-    nh.param("use_gripper", use_gripper, true);
-    nh.param("use_head", use_head, true);
-    nh.param("use_arm", use_arm, true);
-    nh.param("use_base", use_base, true);
+    this->declare_parameter("is_fetch", is_fetch, true);
+    this->declare_parameter("use_torso", use_torso, true);
+    this->declare_parameter("use_gripper", use_gripper, true);
+    this->declare_parameter("use_head", use_head, true);
+    this->declare_parameter("use_arm", use_arm, true);
+    this->declare_parameter("use_base", use_base, true);
 
     // TODO: load these from YAML
 
@@ -772,7 +777,7 @@ public:
       components_.push_back(c);
     }
 
-    state_msg_.reset(new sensor_msgs::JointState());
+    state_msg_.reset(new sensor_msgs::msg::JointState());
     joy_sub_ = nh.subscribe("/joy", 1, &Teleop::joyCallback, this);
     state_sub_ = nh.subscribe("/joint_states", 10, &Teleop::stateCallback, this);
   }
@@ -849,8 +854,10 @@ private:
   std::vector<TeleopComponentPtr> components_;
   ros::Time last_update_;
   boost::mutex state_mutex_;
-  sensor_msgs::JointStatePtr state_msg_;
-  ros::Subscriber joy_sub_, state_sub_;
+  sensor_msgs::msg::JointStatePtr state_msg_;
+  rclcpp::TimerBase::SharedPtr timer_;
+  rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr state_sub_;
 };
 
 int main(int argc, char** argv)
@@ -869,5 +876,13 @@ int main(int argc, char** argv)
     r.sleep();
   }
 
+  return 0;
+}
+
+int main(int argc, char * argv[])
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<MinimalPublisher>());
+  rclcpp::shutdown();
   return 0;
 }
